@@ -49,6 +49,10 @@ export default function ProjectsPage() {
           <Link className="project-card" to={`/projects/${project.id}`} key={project.id}>
             <h3>{project.name}</h3>
             <p>{project.description || "No description"}</p>
+            <div className="project-meta">
+              <span>Owner: {project.owner?.name || "Unknown"}</span>
+              <span>Created: {new Date(project.created_at).toLocaleDateString()}</span>
+            </div>
             <footer><span>{project.member_count} members</span><span>{project.task_count} tasks</span></footer>
           </Link>
         ))}</div>

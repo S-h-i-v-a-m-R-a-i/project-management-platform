@@ -5,6 +5,7 @@ import { LoginPage, RegisterPage } from "./pages/AuthPages";
 import DashboardPage from "./pages/DashboardPage";
 import ProjectsPage from "./pages/ProjectsPage";
 import ProjectDetailsPage from "./pages/ProjectDetailsPage";
+import TaskDetailsPage from "./pages/TaskDetailsPage";
 
 export default function App() {
   return (
@@ -16,6 +17,7 @@ export default function App() {
           <Route path="/" element={<DashboardPage />} />
           <Route path="/projects" element={<ProjectsPage />} />
           <Route path="/projects/:projectId" element={<ProjectDetailsPage />} />
+          <Route path="/tasks/:taskId" element={<TaskDetailsPage />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import api from "../services/api";
 import { useAuth } from "../context/AuthContext";
+
+const TASKS_PER_PAGE = 10;
 
 export default function ProjectDetailsPage() {
   const { projectId } = useParams();
@@ -13,6 +15,8 @@ export default function ProjectDetailsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
   const [priority, setPriority] = useState("");
+  const [taskPage, setTaskPage] = useState(1);
+  const [taskPagination, setTaskPagination] = useState({ total: 0, total_pages: 1 });
   const [memberEmail, setMemberEmail] = useState("");
   const [error, setError] = useState("");
   const [editingProject, setEditingProject] = useState(false);
@@ -24,20 +28,25 @@ export default function ProjectDetailsPage() {
   async function load() {
     setError("");
     try {
+      const taskParams = { project_id: Number(projectId), page: taskPage, limit: TASKS_PER_PAGE };
+      if (search.trim()) taskParams.search = search.trim();
+      if (status) taskParams.status = status;
+      if (priority) taskParams.priority = priority;
       const [projectRes, memberRes, taskRes] = await Promise.all([
         api.get(`/projects/${projectId}`),
         api.get(`/projects/${projectId}/members`),
-        api.get(`/projects/${projectId}/tasks`),
+        api.get("/tasks", { params: taskParams }),
       ]);
       setProject(projectRes.data.data);
       setMembers(memberRes.data.data);
-      setTasks(taskRes.data.data);
+      setTasks(taskRes.data.data.tasks);
+      setTaskPagination({ total: taskRes.data.data.total, total_pages: taskRes.data.data.total_pages });
     } catch (err) {
       setError(err.response?.data?.message || "Unable to load project");
     }
   }
 
-  useEffect(() => { load(); }, [projectId]);
+  useEffect(() => { load(); }, [projectId, taskPage, search, status, priority]);
 
   async function addMember(event) {
     event.preventDefault();
@@ -140,11 +149,6 @@ export default function ProjectDetailsPage() {
 
   if (!project) return error ? <div className="alert">{error}</div> : <div className="loading">Loading project...</div>;
   const isOwner = project.owner.id === user?.id;
-  const filtered = tasks.filter((task) =>
-    (!search || `${task.title} ${task.description}`.toLowerCase().includes(search.toLowerCase())) &&
-    (!status || task.status === status) &&
-    (!priority || task.priority === priority)
-  );
 
   return (
     <>
@@ -200,11 +204,11 @@ export default function ProjectDetailsPage() {
       <section className="task-section">
         <h2>Tasks</h2>
         <div className="filters">
-          <input placeholder="Search tasks" value={search} onChange={(e) => setSearch(e.target.value)} />
-          <select value={status} onChange={(e) => setStatus(e.target.value)}><option value="">All statuses</option><option>Todo</option><option>In Progress</option><option>Completed</option></select>
-          <select value={priority} onChange={(e) => setPriority(e.target.value)}><option value="">All priorities</option><option>Low</option><option>Medium</option><option>High</option></select>
+          <input placeholder="Search tasks" value={search} onChange={(e) => { setSearch(e.target.value); setTaskPage(1); }} />
+          <select value={status} onChange={(e) => { setStatus(e.target.value); setTaskPage(1); }}><option value="">All statuses</option><option>Todo</option><option>In Progress</option><option>Completed</option></select>
+          <select value={priority} onChange={(e) => { setPriority(e.target.value); setTaskPage(1); }}><option value="">All priorities</option><option>Low</option><option>Medium</option><option>High</option></select>
         </div>
-        {filtered.length ? <div className="task-list">{filtered.map((task) => {
+        {tasks.length ? <div className="task-list">{tasks.map((task) => {
           const canUpdateTask = task.creator.id === user?.id || task.assignee?.id === user?.id;
           return <article className="task-card" key={task.id}>
             {editingTaskId === task.id ? (
@@ -227,7 +231,7 @@ export default function ProjectDetailsPage() {
             ) : (
               <>
                 <div>
-                  <h3>{task.title}</h3>
+                  <h3><Link to={`/tasks/${task.id}`}>{task.title}</Link></h3>
                   <p>{task.description || "No description"}</p>
                   <small>{task.priority} · {task.assignee?.name || "Unassigned"}</small>
                 </div>
@@ -242,6 +246,11 @@ export default function ProjectDetailsPage() {
             )}
           </article>;
         })}</div> : <div className="empty-state">No matching tasks.</div>}
+        <div className="pagination">
+          <span>{taskPagination.total} tasks · Page {taskPage} of {Math.max(taskPagination.total_pages, 1)}</span>
+          <button type="button" disabled={taskPage <= 1} onClick={() => setTaskPage((page) => page - 1)}>Previous</button>
+          <button type="button" disabled={taskPagination.total_pages === 0 || taskPage >= taskPagination.total_pages} onClick={() => setTaskPage((page) => page + 1)}>Next</button>
+        </div>
       </section>
     </>
   );

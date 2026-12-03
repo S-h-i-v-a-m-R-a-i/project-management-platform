@@ -15,7 +15,6 @@ A lightweight Jira/Trello-inspired project management application built with Fas
 ## Architecture
 
 - `backend/app/routers`: REST endpoint definitions
-- `backend/app/services`: service layer available for business logic
 - `backend/app/models`: SQLAlchemy entities
 - `backend/app/authorization`: centralized policy engine and policies
 - `backend/app/schemas`: Pydantic request/response validation
