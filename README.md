@@ -6,7 +6,9 @@ A lightweight Jira/Trello-inspired project management application built with Fas
 
 - JWT registration, login, logout, and protected APIs
 - Project creation, updates, deletion, and member management
-- Task creation, assignment, updates, deletion, search, filtering, and pagination
+- Project cards showing owners, member/task counts, and creation dates
+- Task creation, assignment, updates, deletion, search, filtering, and server-side pagination
+- Dedicated task detail pages with policy-appropriate edit, status, and delete actions
 - Centralized PBAC with project and task policies
 - Dashboard statistics scoped to visible projects
 - Responsive React interface
